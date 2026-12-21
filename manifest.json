@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub Easier PRs",
+  "version": "0.1.0",
+  "description": "Review GitHub pull requests from the keyboard: page through each file and mark it viewed.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_title": "GitHub Easier PRs settings"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*"],
+      "js": ["src/settings.js", "src/glob.js", "src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

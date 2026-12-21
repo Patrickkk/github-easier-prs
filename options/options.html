@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GitHub Easier PRs settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>GitHub Easier PRs</h1>
+
+    <section>
+      <h2>Keyboard shortcuts on a pull request's changed files</h2>
+      <dl>
+        <dt><kbd>Ctrl</kbd> + <kbd>Space</kbd></dt>
+        <dd>When the end of the top file is on screen, mark it as viewed and jump to the next unviewed file. Otherwise scroll down one page.</dd>
+        <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd></dt>
+        <dd>Mark the top file as viewed right away and jump to the next unviewed file.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2><label for="patterns">Always mark these files as viewed</label></h2>
+      <p class="hint">
+        One pattern per line, same rules as <code>.gitignore</code>, case-insensitive.
+        Without a <code>/</code> it matches the file name in any folder (<code>*.Designer.cs</code>);
+        with one it matches from the repository root (<code>src/Generated/**</code>, <code>**/Migrations/*.cs</code>).
+        Lines starting with <code>#</code> are ignored.
+      </p>
+      <textarea id="patterns" rows="10" spellcheck="false"></textarea>
+    </section>
+
+    <section>
+      <h2>Diff display</h2>
+      <label class="checkbox">
+        <input type="checkbox" id="no-wrap">
+        Don't wrap long lines; scroll wide files sideways instead
+      </label>
+    </section>
+
+    <div class="actions">
+      <button id="save" type="button">Save</button>
+      <span id="status" role="status"></span>
+    </div>
+  </main>
+  <script src="../src/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

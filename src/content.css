@@ -1,0 +1,52 @@
+#gep-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483647;
+  max-width: 420px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #1f2328;
+  color: #ffffff;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+}
+
+#gep-toast.gep-toast-visible {
+  opacity: 1;
+}
+
+/* No line wrap: classic diff page */
+html.gep-nowrap .js-file .blob-code-inner:not(.blob-code-hunk) {
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+  word-wrap: normal !important;
+}
+
+html.gep-nowrap .js-file .js-blob-wrapper {
+  overflow-x: auto !important;
+}
+
+html.gep-nowrap .js-file table.file-diff-split {
+  min-width: 100%;
+}
+
+/* No line wrap: React diff page */
+html.gep-nowrap [id^="diff-"] :is(.diff-text-cell, .diff-text, .diff-text-inner) {
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+html.gep-nowrap [id^="diff-"] table[role="grid"] {
+  table-layout: auto !important;
+  width: max-content !important;
+  min-width: 100% !important;
+}
+
+html.gep-nowrap [id^="diff-"] div:has(> table[role="grid"]) {
+  overflow-x: auto !important;
+}
