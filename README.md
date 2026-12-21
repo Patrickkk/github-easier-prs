@@ -10,6 +10,7 @@ On a pull request's changed files page:
 | --- | --- |
 | <kbd>Ctrl</kbd> + <kbd>Space</kbd> | When the end of the top file is on screen: mark it as viewed and jump to the next unviewed file. Otherwise scroll down one page. A line cut off at the bottom edge becomes the first line of the next page. |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> | Mark the top file as viewed right away and jump to the next unviewed file. For generated files you don't need to read. |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> | Mark every unviewed file from the top of the pull request down to where you are as viewed. The file at the top of the screen counts only when its end is on screen; then it jumps to the next unviewed file. Otherwise you stay where you are. For when you scrolled through files without marking them. |
 
 Files that are already viewed are skipped. The shortcuts do nothing while you type in a comment box.
 

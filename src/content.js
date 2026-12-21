@@ -1,4 +1,4 @@
-// Supports both GitHub diff pages: the React one at /pull/N/changes (signed in)
+// Supports both GitHub diff pages: the newer React one at /pull/N/changes
 // and the classic server-rendered one at /pull/N/files.
 const FILE_SELECTOR = [
   '[role="region"][id^="diff-"]',
@@ -161,10 +161,58 @@ async function reviewStep({ markEvenIfEndNotVisible }) {
     showToast('No unviewed files below this one');
     return;
   }
+  await scrollFileToTopOnceSettled(next.id);
+}
+
+// Marks every file from the top of the pull request up to the one you're reading,
+// that one included only when its end is on screen.
+async function markScrolledPastFilesViewed() {
+  const files = diffFiles();
+  if (files.length === 0) return;
+
+  const visibleArea = visibleAreaOf(scrollContainerOf(files[0]));
+  const current = fileToReviewOf(files, visibleArea);
+  const currentFullySeen = current && isEndVisible(current, visibleArea);
+  const seenCount = current ? files.indexOf(current) + (currentFullySeen ? 1 : 0) : files.length;
+  const unviewedIds = files.slice(0, seenCount).filter(file => isViewed(file) === false).map(file => file.id);
+  if (unviewedIds.length === 0) {
+    showToast('All files above are already viewed');
+    return;
+  }
+
+  const fileToKeepInPlace = currentFullySeen ? null : current;
+  const topBeforeMarking = fileToKeepInPlace?.getBoundingClientRect().top;
+  const markedCount = await clickViewedToggles(unviewedIds);
+  showToast(`Marked ${markedCount} file${markedCount === 1 ? '' : 's'} as viewed`);
+
+  if (fileToKeepInPlace) {
+    await afterLayoutSettles();
+    const file = document.getElementById(fileToKeepInPlace.id);
+    if (file) scrollDown(scrollContainerOf(file), file.getBoundingClientRect().top - topBeforeMarking);
+  } else if (currentFullySeen) {
+    const next = files.slice(seenCount).find(file => isViewed(file) !== true);
+    if (next) await scrollFileToTopOnceSettled(next.id);
+  }
+}
+
+async function scrollFileToTopOnceSettled(fileId) {
   await afterLayoutSettles();
-  scrollFileToTop(next.id);
+  scrollFileToTop(fileId);
   await sleep(300);
-  if (Math.abs(distanceToStickyPosition(next.id)) > 2) scrollFileToTop(next.id);
+  if (Math.abs(distanceToStickyPosition(fileId)) > 2) scrollFileToTop(fileId);
+}
+
+async function clickViewedToggles(fileIds) {
+  let clickedCount = 0;
+  for (const fileId of fileIds) {
+    const file = document.getElementById(fileId);
+    if (file && isViewed(file) === false) {
+      viewedToggleOf(file).click();
+      clickedCount++;
+      await sleep(100);
+    }
+  }
+  return clickedCount;
 }
 
 async function markViewed(fileId) {
@@ -199,15 +247,7 @@ async function autoViewMatchingFiles() {
     if (!viewed) toMark.push(file.id);
   }
 
-  let markedCount = 0;
-  for (const fileId of toMark) {
-    const file = document.getElementById(fileId);
-    if (file && isViewed(file) === false) {
-      viewedToggleOf(file).click();
-      markedCount++;
-      await sleep(150);
-    }
-  }
+  const markedCount = await clickViewedToggles(toMark);
   if (markedCount > 0) {
     showToast(`Marked ${markedCount} generated file${markedCount === 1 ? '' : 's'} as viewed`);
   }
@@ -267,7 +307,7 @@ function isTypingTarget(element) {
 }
 
 function onKeyDown(event) {
-  if (event.code !== 'Space' || !event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.code !== 'Space' || !event.ctrlKey || event.metaKey) return;
   if (!isDiffPage() || isTypingTarget(event.target)) return;
 
   event.preventDefault();
@@ -275,8 +315,10 @@ function onKeyDown(event) {
   if (event.repeat || reviewStepRunning) return;
 
   reviewStepRunning = true;
-  reviewStep({ markEvenIfEndNotVisible: event.shiftKey })
-    .finally(() => { reviewStepRunning = false; });
+  const step = event.altKey
+    ? markScrolledPastFilesViewed()
+    : reviewStep({ markEvenIfEndNotVisible: event.shiftKey });
+  step.finally(() => { reviewStepRunning = false; });
 }
 
 function sleep(ms) {
