@@ -17,9 +17,9 @@ Files that are already viewed are skipped. The shortcuts do nothing while you ty
 In the settings you can also:
 
 - list file patterns that are always marked as viewed, such as `*.Designer.cs`. They use `.gitignore` rules: without a `/` the pattern matches the file name in any folder, with a `/` it matches from the repository root (`src/Generated/**`, `**/Migrations/*.cs`). If you un-mark such a file by hand, it stays un-marked until you reload the page.
-- turn off line wrapping in diffs, so wide files get a horizontal scrollbar instead.
+- turn off line wrapping in diffs, so wide files scroll sideways instead. In split view each side gets its own scrollbar, and the two sides scroll together, like VS Code's side-by-side diff. A side whose lines all fit stays put. The scrollbars stick to the bottom of the window while the file is on screen. A horizontal wheel or trackpad swipe over the code, or <kbd>Shift</kbd> + wheel, scrolls both sides too.
 
-It's tested on GitHub's classic diff page at `/pull/N/files`, in both unified and split view. GitHub also has a newer diff page at `/pull/N/changes` (the "Try the new experience" button). The extension has selectors for it, but they haven't been tested there yet.
+It's tested on GitHub's classic diff page at `/pull/N/files`, in both unified and split view. GitHub also has a newer diff page at `/pull/N/changes` (the "Try the new experience" button). The extension has selectors for it, but they haven't been tested there yet, and its split view doesn't get the side-by-side scrollbars.
 
 ## Install
 

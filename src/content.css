@@ -30,8 +30,62 @@ html.gep-nowrap .js-file .js-blob-wrapper {
   overflow-x: auto !important;
 }
 
-html.gep-nowrap .js-file table.file-diff-split {
-  min-width: 100%;
+/* Split view: split-scroll.js shifts each line sideways and clips it to its own column. A shifted
+   line would take GitHub's +/- marker with it, so the cell draws the marker instead. */
+
+/* clip-path hides the overflow but doesn't stop it from giving the wrapper a scrollbar of its own. */
+html.gep-nowrap .js-file .js-blob-wrapper:has(> table.file-diff-split) {
+  overflow-x: clip !important;
+}
+
+html.gep-nowrap .js-file td.blob-code[data-split-side] > .blob-code-inner {
+  display: block;
+  clip-path: inset(0);
+}
+
+html.gep-nowrap .js-file td.blob-code[data-split-side] > .blob-code-inner::before {
+  content: none;
+}
+
+html.gep-nowrap .js-file td.blob-code[data-split-side]::before {
+  position: absolute;
+  top: 1px;
+  left: var(--base-size-8, 8px);
+  font-family: var(--fontStack-monospace, monospace);
+  font-size: var(--text-body-size-small, 12px);
+}
+
+html.gep-nowrap .js-file td.blob-code-addition[data-split-side]::before {
+  content: "+";
+}
+
+html.gep-nowrap .js-file td.blob-code-deletion[data-split-side]::before {
+  content: "-";
+}
+
+.gep-split-scrollbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  background: var(--bgColor-default, #ffffff);
+  border-top: 1px solid var(--borderColor-muted, #d1d9e0);
+}
+
+.gep-split-scrollbar[hidden],
+.gep-split-scroller[hidden],
+html:not(.gep-nowrap) .gep-split-scrollbar {
+  display: none;
+}
+
+.gep-split-scroller {
+  flex: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.gep-split-scroller > div {
+  height: 1px;
 }
 
 /* No line wrap: React diff page */

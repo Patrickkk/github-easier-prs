@@ -108,16 +108,24 @@ function isEndVisible(file, visibleArea) {
 
 function scrollOnePage(file, scrollContainer, visibleArea) {
   const contentTop = stickyHeaderTopOf(file, visibleArea) + headerHeightOf(file);
-  const cutOffRowTop = rowCutOffAtBottom(file, visibleArea)?.getBoundingClientRect().top;
-  const distance = cutOffRowTop > contentTop ? cutOffRowTop - contentTop : visibleArea.bottom - contentTop;
+  const contentBottom = contentBottomOf(file, visibleArea);
+  const cutOffRowTop = rowCutOffAt(file, contentBottom)?.getBoundingClientRect().top;
+  const distance = cutOffRowTop > contentTop ? cutOffRowTop - contentTop : contentBottom - contentTop;
   scrollDown(scrollContainer, Math.max(distance, 40));
 }
 
-function rowCutOffAtBottom(file, visibleArea) {
+// The split-diff scrollbar sticks to the bottom of the window and hides the rows behind it.
+function contentBottomOf(file, visibleArea) {
+  const scrollbar = file.querySelector(`.${SPLIT_SCROLLBAR_CLASS}`);
+  const scrollbarTop = scrollbar?.checkVisibility() ? scrollbar.getBoundingClientRect().top : Infinity;
+  return Math.min(scrollbarTop, visibleArea.bottom);
+}
+
+function rowCutOffAt(file, bottom) {
   const fileRect = file.getBoundingClientRect();
-  const row = document.elementFromPoint(fileRect.left + fileRect.width / 2, visibleArea.bottom - 1)?.closest('tr');
+  const row = document.elementFromPoint(fileRect.left + fileRect.width / 2, bottom - 1)?.closest('tr');
   if (!row || !file.contains(row)) return null;
-  return row.getBoundingClientRect().bottom > visibleArea.bottom + 1 ? row : null;
+  return row.getBoundingClientRect().bottom > bottom + 1 ? row : null;
 }
 
 function distanceToStickyPosition(fileId) {
@@ -257,37 +265,6 @@ function isNoWrapOn() {
   return document.documentElement.classList.contains(NO_WRAP_CLASS);
 }
 
-// Split diffs give each side a fixed half of the table, so without wrapping the old side's
-// long lines would run over the new side. Widening the table keeps both halves equal.
-function fitSplitDiffToLongestLine(table) {
-  table.style.width = '';
-  if (!isNoWrapOn() || !table.checkVisibility()) return;
-
-  const lineNumbersWidth = [...table.querySelectorAll('col[width]')]
-    .reduce((sum, column) => sum + Number(column.getAttribute('width')), 0);
-  const longestLine = Math.max(0, ...Array.from(
-    table.querySelectorAll('td.blob-code:not(.blob-code-hunk)'),
-    cell => cell.scrollWidth));
-  const neededWidth = lineNumbersWidth + 2 * longestLine;
-  if (neededWidth > table.clientWidth + 2) table.style.width = `${neededWidth}px`;
-}
-
-// Fires when a table first shows, when a collapsed file opens and when context lines are added.
-const splitDiffResizeObserver = new ResizeObserver(entries => {
-  for (const entry of entries) fitSplitDiffToLongestLine(entry.target);
-});
-
-function watchSplitDiffs() {
-  for (const table of document.querySelectorAll('.js-file table.file-diff-split:not([data-gep-watched])')) {
-    table.dataset.gepWatched = '';
-    splitDiffResizeObserver.observe(table);
-  }
-}
-
-function refitSplitDiffs() {
-  document.querySelectorAll('table[data-gep-watched]').forEach(fitSplitDiffToLongestLine);
-}
-
 let pageScanScheduled = false;
 
 function schedulePageScan() {
@@ -366,12 +343,13 @@ function showToast(message) {
 function applySettings(settings) {
   autoViewPatterns = settings.autoViewPatterns;
   document.documentElement.classList.toggle(NO_WRAP_CLASS, settings.noWrap);
-  refitSplitDiffs();
+  remeasureSplitDiffs();
   schedulePageScan();
 }
 
 async function start() {
   window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('wheel', scrollSplitDiffOnWheel, { capture: true, passive: false });
   new MutationObserver(schedulePageScan).observe(document.documentElement, { childList: true, subtree: true });
   chrome.storage.onChanged.addListener(async () => applySettings(await loadSettings()));
   applySettings(await loadSettings());
